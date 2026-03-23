@@ -46,23 +46,46 @@ public class SaleService implements ISaleService{
                 .status(saleDTO.getStatus())
                 .storeBranch(storeBranch)
                 .total(saleDTO.getTotal())
-                .details(saleDTO.getSalesDetails().stream().map(s ->{
-                    var product = productRepository.findByName(s.getProduct()).orElseThrow(()-> new NotFoundException(s.getProduct() + " product not found"));
-                    var internSaleDTO = Mapper.toSalesDetails(s);
-                    internSaleDTO.setProduct(product);
-                    return internSaleDTO;
-                }).toList())
                 .build();
-        return null;
+
+        sale.setDetails(saleDTO.getSalesDetails().stream().map(s ->{
+            var product = productRepository.findByName(s.getProduct()).orElseThrow(()-> new NotFoundException(s.getProduct() + " product not found"));
+            var internSaleDTO = Mapper.toSalesDetails(s);
+            internSaleDTO.setProduct(product);
+            internSaleDTO.setSale(sale);
+            return internSaleDTO;
+        }).toList());
+
+
+        return Mapper.toDTO(saleRepository.save(sale));
     }
 
     @Override
     public SaleDTO updateSale(Long id, SaleDTO saleDTO) {
-        return null;
+        var sale = saleRepository.findById(id).orElseThrow(()-> new NotFoundException("Sale "+ id + " not found"));
+
+        if(saleDTO.getDate()!=null){
+         sale.setDate(saleDTO.getDate());
+        }
+        if(saleDTO.getStatus()!=null){
+            sale.setStatus(saleDTO.getStatus());
+        }
+        if(saleDTO.getTotal()!=null){
+            sale.setTotal(saleDTO.getTotal());
+        }
+
+        if(saleDTO.getStoreBranchId()!=null){
+            var storeBranch = storeBranchRepository.findById(saleDTO.getStoreBranchId()).orElseThrow(()-> new NotFoundException("Sale "+ id + " not found"));
+            sale.setStoreBranch(storeBranch);
+        }
+        return  Mapper.toDTO(saleRepository.save(sale));
     }
 
     @Override
     public void deleteSale(Long id) {
-
+        if(!saleRepository.existsById(id)){
+            throw new NotFoundException("Sale "+ id + " not found");
+        }
+        saleRepository.deleteById(id);
     }
 }

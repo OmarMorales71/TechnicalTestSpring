@@ -73,6 +73,9 @@ public class Mapper {
     }
 
     public static SalesDetails toSalesDetails(SalesDetailsDTO s) {
-        return SalesDetails.builder().build();
+        return SalesDetails.builder()
+                .productPrice(s.getProductPrice())
+                .productQuantity(s.getProductQuantity())
+                .build();
     }
 }
